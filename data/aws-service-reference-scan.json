@@ -1,0 +1,822 @@
+{
+  "source": "https://servicereference.us-east-1.amazonaws.com/v1/service-list.json",
+  "services_listed": 477,
+  "services_fetched": 477,
+  "services_failed": {},
+  "read_named_operations_checked": 8778,
+  "candidate_count": 75,
+  "candidates": [
+    {
+      "service": "appfabric",
+      "operation": "BatchGetUserAccessTasks",
+      "authorized_actions": [
+        "appfabric:BatchGetUserAccessTasks"
+      ],
+      "write_actions": [
+        "appfabric:BatchGetUserAccessTasks"
+      ]
+    },
+    {
+      "service": "appmonetization",
+      "operation": "GetEntitlementDecision",
+      "authorized_actions": [
+        "appmonetization:GetEntitlementDecision"
+      ],
+      "write_actions": [
+        "appmonetization:GetEntitlementDecision"
+      ]
+    },
+    {
+      "service": "athena",
+      "operation": "GetSessionEndpoint",
+      "authorized_actions": [
+        "athena:GetSessionEndpoint"
+      ],
+      "write_actions": [
+        "athena:GetSessionEndpoint"
+      ]
+    },
+    {
+      "service": "bcm-pricing-calculator",
+      "operation": "ListTagsForResource",
+      "authorized_actions": [
+        "bcm-pricing-calculator:ListTagsForResource"
+      ],
+      "write_actions": [
+        "bcm-pricing-calculator:ListTagsForResource"
+      ]
+    },
+    {
+      "service": "bedrock-agentcore",
+      "operation": "GetWorkloadAccessToken",
+      "authorized_actions": [
+        "bedrock-agentcore:GetWorkloadAccessToken"
+      ],
+      "write_actions": [
+        "bedrock-agentcore:GetWorkloadAccessToken"
+      ]
+    },
+    {
+      "service": "bedrock-agentcore",
+      "operation": "GetWorkloadAccessTokenForJWT",
+      "authorized_actions": [
+        "bedrock-agentcore:GetWorkloadAccessTokenForJWT"
+      ],
+      "write_actions": [
+        "bedrock-agentcore:GetWorkloadAccessTokenForJWT"
+      ]
+    },
+    {
+      "service": "bedrock-agentcore",
+      "operation": "GetWorkloadAccessTokenForUserId",
+      "authorized_actions": [
+        "bedrock-agentcore:GetWorkloadAccessTokenForUserId"
+      ],
+      "write_actions": [
+        "bedrock-agentcore:GetWorkloadAccessTokenForUserId"
+      ]
+    },
+    {
+      "service": "billing",
+      "operation": "GetResourcePolicy",
+      "authorized_actions": [
+        "billing:GetResourcePolicy"
+      ],
+      "write_actions": [
+        "billing:GetResourcePolicy"
+      ]
+    },
+    {
+      "service": "cloudformation",
+      "operation": "GetResource",
+      "authorized_actions": [
+        "cloudformation:GetResource",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "cloudformation",
+      "operation": "ListResources",
+      "authorized_actions": [
+        "cloudformation:ListResources",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "cloudwatch",
+      "operation": "SearchPrincipals",
+      "authorized_actions": [
+        "cloudwatch:SearchPrincipals"
+      ],
+      "write_actions": [
+        "cloudwatch:SearchPrincipals"
+      ]
+    },
+    {
+      "service": "cognito-identity",
+      "operation": "GetId",
+      "authorized_actions": [
+        "cognito-identity:GetId"
+      ],
+      "write_actions": [
+        "cognito-identity:GetId"
+      ]
+    },
+    {
+      "service": "cognito-idp",
+      "operation": "GetClientToken",
+      "authorized_actions": [
+        "cognito-idp:GetClientToken"
+      ],
+      "write_actions": [
+        "cognito-idp:GetClientToken"
+      ]
+    },
+    {
+      "service": "cognito-idp",
+      "operation": "GetDerivedToken",
+      "authorized_actions": [
+        "cognito-idp:GetDerivedToken"
+      ],
+      "write_actions": [
+        "cognito-idp:GetDerivedToken"
+      ]
+    },
+    {
+      "service": "cognito-idp",
+      "operation": "GetTokensFromRefreshToken",
+      "authorized_actions": [
+        "cognito-idp:GetTokensFromRefreshToken"
+      ],
+      "write_actions": [
+        "cognito-idp:GetTokensFromRefreshToken"
+      ]
+    },
+    {
+      "service": "credentialbroker",
+      "operation": "GetOAuthToken",
+      "authorized_actions": [
+        "credentialbroker:GetOAuthToken"
+      ],
+      "write_actions": [
+        "credentialbroker:GetOAuthToken"
+      ]
+    },
+    {
+      "service": "datazone",
+      "operation": "GetIamPortalLoginUrl",
+      "authorized_actions": [
+        "datazone:GetIamPortalLoginUrl"
+      ],
+      "write_actions": [
+        "datazone:GetIamPortalLoginUrl"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "DescribeGroup",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:DescribeGroup"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "DescribeUser",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:DescribeUser"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "ListGroupMembers",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:ListGroupMembers"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "ListGroups",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:ListGroups"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "ListGroupsForMember",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:ListGroupsForMember"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "ListUsers",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:ListUsers"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "SearchGroups",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:DescribeGroup",
+        "ds-data:SearchGroups"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "ds-data",
+      "operation": "SearchUsers",
+      "authorized_actions": [
+        "ds:AccessDSData",
+        "ds-data:DescribeUser",
+        "ds-data:SearchUsers"
+      ],
+      "write_actions": [
+        "ds:AccessDSData"
+      ]
+    },
+    {
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "authorized_actions": [
+        "dynamodb:DescribeTable",
+        "dynamodb:ReadDataForReplication",
+        "dynamodb:ReplicateSettings"
+      ],
+      "write_actions": [
+        "dynamodb:ReplicateSettings"
+      ]
+    },
+    {
+      "service": "ecr",
+      "operation": "BatchGetImage",
+      "authorized_actions": [
+        "ecr:BatchGetImage",
+        "ecr:BatchImportUpstreamImage",
+        "ecr:CreateRepository",
+        "ecr:TagResource"
+      ],
+      "write_actions": [
+        "ecr:BatchImportUpstreamImage",
+        "ecr:CreateRepository",
+        "ecr:TagResource"
+      ]
+    },
+    {
+      "service": "ecr",
+      "operation": "GetDownloadUrlForLayer",
+      "authorized_actions": [
+        "ecr:BatchImportUpstreamImage",
+        "ecr:GetDownloadUrlForLayer"
+      ],
+      "write_actions": [
+        "ecr:BatchImportUpstreamImage"
+      ]
+    },
+    {
+      "service": "ecr",
+      "operation": "ListImageReferrers",
+      "authorized_actions": [
+        "ecr:BatchGetImage",
+        "ecr:BatchImportUpstreamImage",
+        "ecr:CreateRepository"
+      ],
+      "write_actions": [
+        "ecr:BatchImportUpstreamImage",
+        "ecr:CreateRepository"
+      ]
+    },
+    {
+      "service": "elasticmapreduce",
+      "operation": "GetClusterSessionCredentials",
+      "authorized_actions": [
+        "elasticmapreduce:GetClusterSessionCredentials"
+      ],
+      "write_actions": [
+        "elasticmapreduce:GetClusterSessionCredentials"
+      ]
+    },
+    {
+      "service": "elasticmapreduce",
+      "operation": "GetOnClusterAppUIPresignedURL",
+      "authorized_actions": [
+        "elasticmapreduce:GetOnClusterAppUIPresignedURL"
+      ],
+      "write_actions": [
+        "elasticmapreduce:GetOnClusterAppUIPresignedURL"
+      ]
+    },
+    {
+      "service": "elasticmapreduce",
+      "operation": "GetPersistentAppUIPresignedURL",
+      "authorized_actions": [
+        "elasticmapreduce:GetPersistentAppUIPresignedURL"
+      ],
+      "write_actions": [
+        "elasticmapreduce:GetPersistentAppUIPresignedURL"
+      ]
+    },
+    {
+      "service": "elasticmapreduce",
+      "operation": "GetSessionEndpoint",
+      "authorized_actions": [
+        "elasticmapreduce:GetSessionEndpoint"
+      ],
+      "write_actions": [
+        "elasticmapreduce:GetSessionEndpoint"
+      ]
+    },
+    {
+      "service": "emr-containers",
+      "operation": "GetManagedEndpointSessionCredentials",
+      "authorized_actions": [
+        "emr-containers:GetManagedEndpointSessionCredentials"
+      ],
+      "write_actions": [
+        "emr-containers:GetManagedEndpointSessionCredentials"
+      ]
+    },
+    {
+      "service": "emr-serverless",
+      "operation": "GetDashboardForJobRun",
+      "authorized_actions": [
+        "emr-serverless:AccessSystemProfileLogs",
+        "emr-serverless:GetDashboardForJobRun",
+        "glue:GetDatabases",
+        "glue:SearchTables"
+      ],
+      "write_actions": [
+        "emr-serverless:AccessSystemProfileLogs"
+      ]
+    },
+    {
+      "service": "emr-serverless",
+      "operation": "GetResourceDashboard",
+      "authorized_actions": [
+        "emr-serverless:AccessSystemProfileLogs",
+        "glue:GetDatabases",
+        "emr-serverless:GetResourceDashboard",
+        "glue:SearchTables"
+      ],
+      "write_actions": [
+        "emr-serverless:AccessSystemProfileLogs"
+      ]
+    },
+    {
+      "service": "glue",
+      "operation": "DescribeConnectionType",
+      "authorized_actions": [
+        "glue:DescribeConnectionType"
+      ],
+      "write_actions": [
+        "glue:DescribeConnectionType"
+      ]
+    },
+    {
+      "service": "glue",
+      "operation": "DescribeEntity",
+      "authorized_actions": [
+        "glue:DescribeEntity"
+      ],
+      "write_actions": [
+        "glue:DescribeEntity"
+      ]
+    },
+    {
+      "service": "glue",
+      "operation": "GetJob",
+      "authorized_actions": [
+        "glue:GetJob",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "glue",
+      "operation": "GetJobs",
+      "authorized_actions": [
+        "glue:GetJobs",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "glue",
+      "operation": "ListConnectionTypes",
+      "authorized_actions": [
+        "glue:ListConnectionTypes"
+      ],
+      "write_actions": [
+        "glue:ListConnectionTypes"
+      ]
+    },
+    {
+      "service": "glue",
+      "operation": "ListEntities",
+      "authorized_actions": [
+        "glue:ListEntities"
+      ],
+      "write_actions": [
+        "glue:ListEntities"
+      ]
+    },
+    {
+      "service": "iotdeviceadvisor",
+      "operation": "GetEndpoint",
+      "authorized_actions": [
+        "iotdeviceadvisor:GetEndpoint",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "kafka",
+      "operation": "DescribeTopic",
+      "authorized_actions": [
+        "kafka-cluster:Connect",
+        "kafka-cluster:DescribeTopic",
+        "kafka-cluster:DescribeTopicDynamicConfiguration"
+      ],
+      "write_actions": [
+        "kafka-cluster:Connect"
+      ]
+    },
+    {
+      "service": "kafka",
+      "operation": "DescribeTopicPartitions",
+      "authorized_actions": [
+        "kafka-cluster:Connect",
+        "kafka-cluster:DescribeTopic",
+        "kafka-cluster:DescribeTopicDynamicConfiguration"
+      ],
+      "write_actions": [
+        "kafka-cluster:Connect"
+      ]
+    },
+    {
+      "service": "kafka",
+      "operation": "ListTopics",
+      "authorized_actions": [
+        "kafka-cluster:Connect",
+        "kafka-cluster:DescribeTopic"
+      ],
+      "write_actions": [
+        "kafka-cluster:Connect"
+      ]
+    },
+    {
+      "service": "lakeformation",
+      "operation": "GetGlueFunctionSessionContext",
+      "authorized_actions": [
+        "lakeformation:GetDataAccess"
+      ],
+      "write_actions": [
+        "lakeformation:GetDataAccess"
+      ]
+    },
+    {
+      "service": "lakeformation",
+      "operation": "GetTemporaryDataLocationCredentials",
+      "authorized_actions": [
+        "lakeformation:GetDataAccess"
+      ],
+      "write_actions": [
+        "lakeformation:GetDataAccess"
+      ]
+    },
+    {
+      "service": "lakeformation",
+      "operation": "GetTemporaryGlueFunctionCredentials",
+      "authorized_actions": [
+        "lakeformation:GetDataAccess",
+        "lakeformation:GetTemporaryGlueFunctionCredentials"
+      ],
+      "write_actions": [
+        "lakeformation:GetDataAccess"
+      ]
+    },
+    {
+      "service": "lightsail",
+      "operation": "GetInstanceAccessDetails",
+      "authorized_actions": [
+        "lightsail:GetInstanceAccessDetails"
+      ],
+      "write_actions": [
+        "lightsail:GetInstanceAccessDetails"
+      ]
+    },
+    {
+      "service": "lightsail",
+      "operation": "GetRelationalDatabaseMasterUserPassword",
+      "authorized_actions": [
+        "lightsail:GetRelationalDatabaseMasterUserPassword"
+      ],
+      "write_actions": [
+        "lightsail:GetRelationalDatabaseMasterUserPassword"
+      ]
+    },
+    {
+      "service": "quicksight",
+      "operation": "DescribeKnowledgeBasePermissions",
+      "authorized_actions": [
+        "quicksight:DescribeKnowledgeBasePermissions"
+      ],
+      "write_actions": [
+        "quicksight:DescribeKnowledgeBasePermissions"
+      ]
+    },
+    {
+      "service": "quicksight",
+      "operation": "DescribeSpacePermissions",
+      "authorized_actions": [
+        "quicksight:DescribeSpacePermissions"
+      ],
+      "write_actions": [
+        "quicksight:DescribeSpacePermissions"
+      ]
+    },
+    {
+      "service": "quicksight",
+      "operation": "DescribeTopicPermissions",
+      "authorized_actions": [
+        "quicksight:DescribeTopicPermissions"
+      ],
+      "write_actions": [
+        "quicksight:DescribeTopicPermissions"
+      ]
+    },
+    {
+      "service": "quicksight",
+      "operation": "DescribeTopicPermissionsV2",
+      "authorized_actions": [
+        "quicksight:DescribeTopicPermissions"
+      ],
+      "write_actions": [
+        "quicksight:DescribeTopicPermissions"
+      ]
+    },
+    {
+      "service": "redshift",
+      "operation": "GetClusterCredentials",
+      "authorized_actions": [
+        "redshift:CreateClusterUser",
+        "redshift:GetClusterCredentials",
+        "redshift:JoinGroup"
+      ],
+      "write_actions": [
+        "redshift:CreateClusterUser",
+        "redshift:GetClusterCredentials",
+        "redshift:JoinGroup"
+      ]
+    },
+    {
+      "service": "redshift",
+      "operation": "GetClusterCredentialsWithIAM",
+      "authorized_actions": [
+        "redshift:GetClusterCredentialsWithIAM"
+      ],
+      "write_actions": [
+        "redshift:GetClusterCredentialsWithIAM"
+      ]
+    },
+    {
+      "service": "redshift-serverless",
+      "operation": "GetCredentials",
+      "authorized_actions": [
+        "redshift-serverless:GetCredentials"
+      ],
+      "write_actions": [
+        "redshift-serverless:GetCredentials"
+      ]
+    },
+    {
+      "service": "route53globalresolver",
+      "operation": "ListTagsForResource",
+      "authorized_actions": [
+        "route53globalresolver:ListTagsForResource"
+      ],
+      "write_actions": [
+        "route53globalresolver:ListTagsForResource"
+      ]
+    },
+    {
+      "service": "route53resolver",
+      "operation": "GetFirewallRuleGroup",
+      "authorized_actions": [
+        "route53resolver:AssociateFirewallRuleGroupWithService",
+        "route53resolver:GetFirewallRuleGroup"
+      ],
+      "write_actions": [
+        "route53resolver:AssociateFirewallRuleGroupWithService"
+      ]
+    },
+    {
+      "service": "sagemaker-geospatial",
+      "operation": "GetTile",
+      "authorized_actions": [
+        "sagemaker-geospatial:GetTile",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "security-ir",
+      "operation": "GetCaseAttachmentUploadUrl",
+      "authorized_actions": [
+        "security-ir:GetCaseAttachmentUploadUrl"
+      ],
+      "write_actions": [
+        "security-ir:GetCaseAttachmentUploadUrl"
+      ]
+    },
+    {
+      "service": "social-messaging",
+      "operation": "GetWhatsAppMessageMedia",
+      "authorized_actions": [
+        "social-messaging:GetWhatsAppMessageMedia"
+      ],
+      "write_actions": [
+        "social-messaging:GetWhatsAppMessageMedia"
+      ]
+    },
+    {
+      "service": "ssm",
+      "operation": "DescribeAutomationStepExecutions",
+      "authorized_actions": [
+        "ssm:DescribeAutomationStepExecutions",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "ssm",
+      "operation": "GetAutomationExecution",
+      "authorized_actions": [
+        "ssm:GetAutomationExecution",
+        "iam:PassRole"
+      ],
+      "write_actions": [
+        "iam:PassRole"
+      ]
+    },
+    {
+      "service": "ssm-sap",
+      "operation": "GetResourcePermission",
+      "authorized_actions": [
+        "ssm-sap:GetResourcePermission"
+      ],
+      "write_actions": [
+        "ssm-sap:GetResourcePermission"
+      ]
+    },
+    {
+      "service": "states",
+      "operation": "GetActivityTask",
+      "authorized_actions": [
+        "states:GetActivityTask"
+      ],
+      "write_actions": [
+        "states:GetActivityTask"
+      ]
+    },
+    {
+      "service": "sts",
+      "operation": "GetCertificate",
+      "authorized_actions": [
+        "sts:GetCertificate"
+      ],
+      "write_actions": [
+        "sts:GetCertificate"
+      ]
+    },
+    {
+      "service": "sts",
+      "operation": "GetDelegatedAccessToken",
+      "authorized_actions": [
+        "sts:GetDelegatedAccessToken"
+      ],
+      "write_actions": [
+        "sts:GetDelegatedAccessToken"
+      ]
+    },
+    {
+      "service": "sts",
+      "operation": "GetFederationToken",
+      "authorized_actions": [
+        "sts:GetFederationToken",
+        "sts:TagSession"
+      ],
+      "write_actions": [
+        "sts:GetFederationToken",
+        "sts:TagSession"
+      ]
+    },
+    {
+      "service": "sts",
+      "operation": "GetScopedCredentials",
+      "authorized_actions": [
+        "sts:GetScopedCredentials"
+      ],
+      "write_actions": [
+        "sts:GetScopedCredentials"
+      ]
+    },
+    {
+      "service": "sts",
+      "operation": "GetWebIdentityToken",
+      "authorized_actions": [
+        "sts:GetWebIdentityToken",
+        "sts:SetWebIdentityTokenScope",
+        "sts:TagGetWebIdentityToken"
+      ],
+      "write_actions": [
+        "sts:GetWebIdentityToken",
+        "sts:SetWebIdentityTokenScope",
+        "sts:TagGetWebIdentityToken"
+      ]
+    },
+    {
+      "service": "support",
+      "operation": "DescribeAttachmentUploadStatus",
+      "authorized_actions": [
+        "support:AddAttachmentsToSet",
+        "support:UploadAttachment"
+      ],
+      "write_actions": [
+        "support:AddAttachmentsToSet",
+        "support:UploadAttachment"
+      ]
+    },
+    {
+      "service": "support",
+      "operation": "GetAttachmentUploadLinks",
+      "authorized_actions": [
+        "support:AddAttachmentsToSet",
+        "support:UploadAttachment"
+      ],
+      "write_actions": [
+        "support:AddAttachmentsToSet",
+        "support:UploadAttachment"
+      ]
+    },
+    {
+      "service": "timestream",
+      "operation": "Query",
+      "authorized_actions": [
+        "timestream:DescribeTable",
+        "timestream:ListDatabases",
+        "timestream:ListMeasures",
+        "timestream:ListTables",
+        "timestream:Select",
+        "timestream:SelectValues",
+        "timestream:Unload"
+      ],
+      "write_actions": [
+        "timestream:Unload"
+      ]
+    }
+  ]
+}

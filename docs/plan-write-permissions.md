@@ -1,0 +1,26 @@
+# PR の `terraform plan` に write 権限が必要となる実例
+
+調査日: 2026-12-19。Terraform state 保存先は対象外。記事に使う判定基準は、(1) 通常の plan の resource refresh / data source 読取が対象 API を呼ぶ、(2) read 代替がなく write 権限が必要、(3) その権限が対象の変更にも使える、の3点。API 文書、provider v6.13.0 の source、実行結果を分けて記録する。
+
+## 記事に採用できる主例: GitHub Codespaces repository secrets
+
+| Terraform 対象 | plan 時の API | API に必要な権限 | 同じ権限で可能な変更 |
+| --- | --- | --- | --- |
+| `github_codespaces_secret` resource の refresh | `GET /repos/{owner}/{repo}/codespaces/secrets/{name}` | Repository `Codespaces secrets: write` **のみ** | 同じ secret の PUT / DELETE |
+| `data.github_codespaces_secrets` | `GET /repos/{owner}/{repo}/codespaces/secrets` | 同上 | 同上 |
+| `data.github_codespaces_public_key` | `GET /repos/{owner}/{repo}/codespaces/secrets/public-key` | 同上 | 同上 |
+
+API の権限と PUT/DELETE は [GitHub 公式 API 文書](https://docs.github.com/en/rest/codespaces/repository-secrets)。provider の直接呼出しは `docs/full-github-audit.md` に source 行と共に記録。GitHub provider v6.13.0 の登録済み resource/data source **163型**の Read 入口を列挙し、GET/write 候補29 endpointと照合して発見した。**これは Codespaces repository secrets を使う構成に限定した実例であり、GitHub の通常の secret や organization ruleset 全般には一般化しない。**
+
+検証用 repository `fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成。`verification/codespaces/main.tf` で data source の `terraform plan` を provider v6.13.0・権限の広い `gh` token で実行し、secret 名の取得と plan 成功を確認した。**read 専用 token 側の 403 と plan 失敗は、token が用意され次第、`scripts/verify-codespaces-permissions.py` と同じ Terraform fixture で比較する。** API 文書と provider source からの判定と、ライブ検証済みの範囲を混同しない。
+
+## その他の候補と調査範囲
+
+| 領域 | 確認した範囲 | 結果 |
+| --- | --- | --- |
+| GitHub | GitHub App REST 権限表の GET/write **29 endpoint**、GitHub provider v6.13.0 の Read 入口 **163型**（直接 client call は137型） | Codespaces repo secrets が強い例。organization ruleset の通常 GET には `Rulesets: read` 代替あり。残り26型の helper/GraphQL 展開は未完了。`docs/full-github-audit.md` |
+| AWS | 公式 Service Reference **477サービス・read 系8,778操作**を走査し、write 併記75候補。AWS provider v6.75.0 の9,226 Go ファイルと照合 | 6操作が source と直接一致。Glue `GetJob` の `iam:PassRole` 等は条件付き依存の可能性があり、実 API 比較なしに write 必須と断定しない。`docs/full-aws-audit.md` |
+| Azure | AzureRM provider の Read 宣言 **1,513件**から `ListKeys` / `ListSecrets` 直接呼出し38件 | Container App Job、Service Bus 等の plan に秘密取得 action が必要な候補。取得キーの実効権限は強いが、RBAC 名称上の write 必須とは区別。`docs/full-azure-audit.md` |
+| GCP / OCI | Google provider v8.12.0 の読取名関数1,327件、OCI provider v10.0.0 の Get/Read名関数3,332件を静的走査 | GCP の読取関数内 POST は20件。OCI `CreateKubeconfig` data source は `CLUSTER_USE`。helper 経由の全 API 権限照合は未完了。`docs/full-gcp-oci-audit.md` |
+
+旧候補の GitHub `bypass_actors`、`github_repository` merge 設定の誤差分、AzureRM PIM の相反する報告は、この記事の主例には採用しない。これらは `plan` に write が不可避という証拠として不十分。HashiCorp は [HCP Terraform のセキュリティモデル](https://docs.hashicorp.com/terraform/cloud-docs/architectural-details/security-model)で、plan も任意コードを実行し workspace 変数や state にアクセスするため、plan 権限はセキュリティ上 write と同等と説明している。これは本番 API の write 必須という意味ではなく、PR plan job に強い資格情報を置く危険の一次資料となる。
