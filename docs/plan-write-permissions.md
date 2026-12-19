@@ -18,6 +18,8 @@ API の権限と PUT/DELETE は [GitHub 公式 API 文書](https://docs.github.c
 
 AzureRM provider の `azurerm_servicebus_topic_authorization_rule`、queue / namespace 版の `Read` は、plan refresh 中に `ListKeys` を呼び、失敗をエラーとして返す。Azure Reader には別 action の `listkeys/action` がなく、これを与えると規則の SAS キー・接続文字列を取得できる。規則に `Send` または `Manage` があり SAS 認証が有効なら、そのキーは本番メッセージ送信等に使用可能。**これは RBAC 名称上の write 必須ではなく、plan に必要な action が実効的な書込み資格情報を渡す例。** 実 API と Terraform plan の read / ListKeys 比較は未実施。provider source、公式権限表、成立条件、検証手順は `docs/azure-servicebus-candidate.md` に記録した。
 
+Web サービス側にも同じ構造がある。AzureRM v5.16.0 の `azurerm_container_app` の `Read` は `ListSecrets` を無条件に呼び、失敗をエラーにする。Microsoft はこの action がアプリの secret 値を平文で返すと説明する。Service Bus SAS 接続文字列をアプリ secret に直接保存する構成なら、PR の plan に必要となる権限で送信用資格情報を取得できる。サンプルは `examples/azure-web-servicebus/`、費用試算は `docs/azure-web-servicebus-cost.md`。Azure の実 API 権限差は未検証。
+
 ## その他の候補と調査範囲
 
 | 領域 | 確認した範囲 | 結果 |

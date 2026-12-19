@@ -1,0 +1,12 @@
+{
+  "name": "azure-servicebus-plan-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/service-bus": "^7.9.0"
+  }
+}
