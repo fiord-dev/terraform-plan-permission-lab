@@ -42,3 +42,5 @@ curl -fsS -X POST "$WEB_URL/orders" -H "x-demo-key: $TF_VAR_demo_api_key" -H 'co
 既存リソースの通常の `plan` では、AzureRM v5.16.0 の queue authorization rule `Read` が `ListKeys` を呼ぶ。また Container App の `Read` は `ListSecrets` を呼ぶ。前者を許すと `Send` SAS キーを取得でき、後者を許すとアプリ secret として保存した接続文字列を平文で取得できる。どちらも Azure Reader の `*/read` だけでは許可されない。両方を含む同じ state で plan 比較をする場合は、権限を段階的に追加して失敗点を記録する。各 API の影響を個別に確かめる場合は別の Terraform root/state に分ける。**Azure 実環境での権限差は未実測**。
 
 この構成はリスクを見せる教材であり、実運用の推奨設計ではない。実サービスでは Microsoft Entra ID でアプリを認証し、可能なら Service Bus の SAS 認証を無効化する。Container Apps の secret には直接値ではなく Key Vault 参照を使うことも検討する。
+
+`scripts/probe-azure-web-permissions.py` は Service Bus 規則と Container App の通常 GET、`ListKeys`、`ListSecrets` の HTTP status だけを表示する。応答本文、キー、secret、Azure access token は表示しない。必要な環境変数は `AZURE_TEST_SUBSCRIPTION_ID`、`AZURE_TEST_RESOURCE_GROUP`、`AZURE_TEST_SERVICEBUS_NAMESPACE`、`AZURE_TEST_SERVICEBUS_QUEUE`、`AZURE_TEST_SERVICEBUS_RULE`、`AZURE_TEST_CONTAINER_APP`。Azure CLI にログインした各主体で同じ設定を使って実行し、status を比較する。
