@@ -31,6 +31,16 @@ variable "container_image" {
   type        = string
 }
 
+variable "container_port" {
+  description = "Port listened to by the container image. The sample app uses 8080; Microsoft's hello-world image uses 80."
+  type        = number
+  default     = 8080
+  validation {
+    condition     = var.container_port >= 1 && var.container_port <= 65535
+    error_message = "Use a TCP port from 1 to 65535."
+  }
+}
+
 variable "demo_api_key" {
   description = "Temporary key for the public demo endpoint; never commit its value."
   type        = string
@@ -77,6 +87,11 @@ resource "azurerm_container_app_environment" "demo" {
   location            = azurerm_resource_group.demo.location
   resource_group_name = azurerm_resource_group.demo.name
   # logs_destination omitted: stream only, no Log Analytics workspace.
+
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 resource "azurerm_container_app" "web" {
@@ -84,6 +99,7 @@ resource "azurerm_container_app" "web" {
   container_app_environment_id = azurerm_container_app_environment.demo.id
   resource_group_name          = azurerm_resource_group.demo.name
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
 
   secret {
     name  = "servicebus-connection"
@@ -119,7 +135,7 @@ resource "azurerm_container_app" "web" {
 
   ingress {
     external_enabled = true
-    target_port      = 8080
+    target_port      = var.container_port
     transport        = "http"
     traffic_weight {
       latest_revision = true

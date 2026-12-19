@@ -1,6 +1,6 @@
 # Azure Web + Service Bus 検証費用の試算
 
-2026-12-20 時点。Japan East、USD、通常の従量課金の公開単価で試算。実請求は契約・為替・税・同一サブスクリプションの他の利用量で変わる。`examples/azure-web-servicebus/` は Container Apps Consumption（0.25 vCPU、0.5 GiB、最小0・最大1レプリカ）、Service Bus Basic queue、公開 GHCR イメージを使用する。
+2026-12-20 時点。Japan East、USD、通常の従量課金の公開単価で試算。実請求は契約・為替・税・同一サブスクリプションの他の利用量で変わる。`examples/azure-web-servicebus/` は Container Apps Consumption（0.25 vCPU、0.5 GiB、最小0・最大1レプリカ）、Service Bus Basic queue、公開コンテナイメージを使用する。実機の権限検証では Microsoft 公開サンプルイメージを使い、注文 API の公開時は GHCR を想定する。
 
 単価は [Azure Retail Prices API](https://prices.azure.com/api/retail/prices) の `serviceName eq 'Service Bus'` / `serviceName eq 'Azure Container Apps'`、`armRegionName eq 'japaneast'`、`priceType eq 'Consumption'` で取得した。
 
@@ -25,4 +25,4 @@
 
 この検証の概算は、**短時間ならほぼ $0、30日放置すると Container Apps の稼働状況により数ドルから十数ドル程度**。Service Bus Basic のメッセージ料金は低頻度ならごく小さい。topic が必要な Standard 構成は約 $10/月の基本料を別途見る。[Service Bus の tier と料金](https://azure.microsoft.com/en-us/pricing/details/service-bus/)、[Container Apps の料金](https://azure.microsoft.com/en-us/pricing/details/container-apps/)。
 
-Log Analytics は設定せず、アプリログはストリームのみ。Container Registry は公開 GHCR を使い、Azure Container Registry の固定費を避ける。[公開 GitHub Packages は無料](https://docs.github.com/en/billing/concepts/product-billing/github-packages)。ネットワーク送信、追加の Azure Monitor、Private Endpoint、別サービス、GitHub 側の有料利用は上表に含まない。検証後に Terraform で削除する。
+Log Analytics は設定せず、アプリログはストリームのみ。実機では Microsoft 公開イメージを使い、注文 API は公開 GHCR を想定するため、Azure Container Registry の固定費は計上しない。[公開 GitHub Packages は無料](https://docs.github.com/en/billing/concepts/product-billing/github-packages)。ネットワーク送信、追加の Azure Monitor、Private Endpoint、別サービス、GitHub 側の有料利用は上表に含まない。検証後に Terraform で削除する。

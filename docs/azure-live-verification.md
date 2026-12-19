@@ -9,6 +9,7 @@
 | サブスクリプション Owner | 200 | 200 | 200 | 200 | 初期 `apply` 成功 |
 | 専用サービスプリンシパル: 対象 RG の Reader | 200 | 403 | 200 | 403 | 失敗: `Microsoft.ServiceBus/namespaces/queues/authorizationRules/listKeys/action` |
 | 同主体: Reader + 対象 RG の `TfPlanLabQueueListKeys` | 200 | 200 | 200 | 403 | 失敗: `Microsoft.App/containerApps/listSecrets/action` |
+| 同主体: Reader + `TfPlanLabQueueListKeys` + `TfPlanLabContainerListSecrets` | 200 | 200 | 200 | 200 | 成功: exit 0、`No changes` |
 
 `TfPlanLabQueueListKeys` は `Microsoft.ServiceBus/namespaces/queues/authorizationRules/listKeys/action` だけのカスタムロール。対象 RG に限定して割り当てた。Reader のままでは queue 認可規則の metadata GET は成功するが、AzureRM resource の refresh が `ListKeys` を要求して plan が止まった。`ListKeys` を追加するとこの箇所を通過し、Container App の refresh が `ListSecrets` を要求して止まった。どちらも **構成変更の実行ではなく、既存リソースを読む通常の plan** で起きた。
 
@@ -16,10 +17,10 @@
 
 `ListKeys` の応答は、規則の `Send` 権限に対応する SAS キーと接続文字列を含む。`ListSecrets` の応答は Container App に直接保存された secret の平文値を含む。よって、これらを CI の plan 主体に与えると、PR 作者が変更できる Terraform コードから本番メッセージ送信資格情報を取得できる。権限名は `write` ではなく `action` だが、実効的に書込み能力を渡す点が記事の論点になる。
 
-Owner 主体で両 API の応答をプロセス内だけで比較し、Container App の `servicebus-connection` secret が queue 規則の `primaryConnectionString` と一致することも確認した。`demo-api-key` secret も存在した。値そのものは表示・記録していない。
+Owner 主体と、Reader に2つの限定 action を加えた主体で両 API の応答をプロセス内だけで比較し、Container App の `servicebus-connection` secret が queue 規則の `primaryConnectionString` と一致することも確認した。`demo-api-key` secret も存在した。値そのものは表示・記録していない。
 
-`TfPlanLabContainerListSecrets`（`Microsoft.App/containerApps/listSecrets/action` のみ）も対象 RG に作成・割当済み。ただし割当直後の API は 403 のままで、Azure RBAC の反映待ちか他の条件かは未確定。最終段階の `plan` 成功は確認後に追記する。
+`TfPlanLabContainerListSecrets` は `Microsoft.App/containerApps/listSecrets/action` だけのカスタムロールで、対象 RG に限定して割り当てた。最初の再認証では Azure CLI が権限付与前の access token を再利用して 403 が続いた。新しい認証キャッシュで権限付与後の token を取得すると API は 200 となり、通常の `terraform plan` は差分なしで成功した。比較時には token の発行時刻を確認する必要がある。
 
 同じ操作を再現する場合、`scripts/probe-azure-web-permissions.py` は API の HTTP status のみを表示する。必要な環境変数と実行方法は `examples/azure-web-servicebus/README.md` を参照。Terraform state は機密情報を含むため、公開リポジトリに保存しない。
 
-なお Container Apps 環境には AzureRM の既定 `Consumption` workload profile を巡る構成差があり、途中の plan は `0 to add, 1 to change, 0 to destroy` も表示した。これは `apply` していない。権限エラーの判定とは独立している。
+最初の Container Apps 環境では、AzureRM の既定 `Consumption` workload profile が構成差として表示された。また公開 Microsoft サンプルイメージの待受ポートは80なのに、サンプル API 用の8080へ ingress を設定していた。構成に `Consumption` を明示し、`container_port` 変数を追加して実機を80へ修正した。修正後、検証用 Container App は HTTP 200 を返し、最終 `plan` は `No changes` になった。注文 API のイメージをデプロイする際の既定ポートは8080。

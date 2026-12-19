@@ -18,7 +18,7 @@ Azure Service Bus の queue authorization rule を AzureRM v5.16.0 の resource 
 
 専用の Azure リソースグループで試した結果、Reader の metadata GET は HTTP 200、`ListKeys` は HTTP 403、通常の `terraform plan` も `ListKeys` で失敗した。対象リソースグループに限って `ListKeys` だけを追加すると API は HTTP 200 となり、`plan` はこの箇所を通過した。さらにその主体が取得できる接続文字列で、検証用 queue へのダミーメッセージ送信が成功した。**Azure RBAC の `write` という名前の権限を付けなくても、`ListKeys` は実効的な書込み能力を渡す。**
 
-同じ構成では Container App の secret に Service Bus 接続文字列を直接保存する。AzureRM の Container App `Read` は `ListSecrets` を呼ぶ。Reader では Container App の metadata GET は HTTP 200、`ListSecrets` は HTTP 403 で、`ListKeys` 追加後の `plan` はここで失敗した。Owner の API 応答では、Container App の secret が実際に上記の送信用接続文字列と一致した。したがって、この権限を plan 主体に渡す場合も同じ資格情報に到達できる。結果の表と条件は `docs/azure-live-verification.md`、コードは `examples/azure-web-servicebus/`、料金試算は `docs/azure-web-servicebus-cost.md` に記録した。
+同じ構成では Container App の secret に Service Bus 接続文字列を直接保存する。AzureRM の Container App `Read` は `ListSecrets` を呼ぶ。Reader では Container App の metadata GET は HTTP 200、`ListSecrets` は HTTP 403 で、`ListKeys` 追加後の `plan` はここで失敗した。`ListSecrets` も追加すると API は HTTP 200、通常の `plan` は差分なしで成功した。限定権限の主体自身が、Container App の secret と上記の送信用接続文字列が一致することを値を表示せず確認した。結果の表と条件は `docs/azure-live-verification.md`、コードは `examples/azure-web-servicebus/`、料金試算は `docs/azure-web-servicebus-cost.md` に記録した。
 
 この例は、既存の SAS 規則を Terraform resource として管理し、SAS 認証を有効にし、通常の refresh を行う構成で成立する。設計を変えれば避けられる。アプリを Microsoft Entra ID で認証して SAS を無効化する、資格情報を Terraform の管理対象から外す、Container App では Key Vault 参照を使う、といった選択肢を検討する。`plan -refresh=false` は現状との差分確認を省くため、同等の plan とは扱わない。
 
