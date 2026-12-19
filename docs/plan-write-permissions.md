@@ -12,7 +12,7 @@
 
 API の権限と PUT/DELETE は [GitHub 公式 API 文書](https://docs.github.com/en/rest/codespaces/repository-secrets)。provider の直接呼出しは `docs/full-github-audit.md` に source 行と共に記録。GitHub provider v6.13.0 の登録済み resource/data source **163型**の Read 入口を列挙し、GET/write 候補29 endpointと照合して発見した。**これは Codespaces repository secrets を使う構成に限定した実例であり、GitHub の通常の secret や organization ruleset 全般には一般化しない。**
 
-検証用 repository `fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成。`verification/codespaces/main.tf` で data source の `terraform plan` を provider v6.13.0・権限の広い `gh` token で実行し、secret 名の取得と plan 成功を確認した。**read 専用 token 側の 403 と plan 失敗は、token が用意され次第、`scripts/verify-codespaces-permissions.py` と同じ Terraform fixture で比較する。** API 文書と provider source からの判定と、ライブ検証済みの範囲を混同しない。
+検証用 repository `fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成。2026-12-20 に同じ repository へ限定した read 専用 fine-grained PAT と既存の `gh` token で実 API を比較した。**3つの GET は read 側がすべて HTTP 403、write 側がすべて HTTP 200**。read 側の `X-Accepted-GitHub-Permissions` はいずれも `codespaces_secrets=write`。`verification/codespaces/main.tf` の同一 `terraform plan` は read 側 exit 1（403）、write 側 exit 0（secret 名一覧の取得成功）。これは `data.github_codespaces_secrets` の実測であり、`github_codespaces_secret` resource refresh と `data.github_codespaces_public_key` の Terraform 実行は provider source と GET API の対応を根拠にする。
 
 ## その他の候補と調査範囲
 

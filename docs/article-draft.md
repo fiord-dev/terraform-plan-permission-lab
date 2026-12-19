@@ -16,14 +16,14 @@
 
 GitHub の **repository Codespaces secret** を Terraform で管理する場合、provider v6.13.0 の `github_codespaces_secret` refresh は `GET /repos/{owner}/{repo}/codespaces/secrets/{name}` を呼ぶ。`data.github_codespaces_secrets` と `data.github_codespaces_public_key` も GET を呼ぶ。GitHub の [repository Codespaces secrets API](https://docs.github.com/en/rest/codespaces/repository-secrets)は、この3つの GET に repository `Codespaces secrets: write` を要求し、read 権限の代替を記載していない。同じ権限で secret の作成・更新・削除もできる。GET が secret の値を返すわけではないが、PR job に与えた token は設定変更に使える。
 
-これは `plan` 自体を動かすために write を渡したくなる、対象が明確な反例である。検証 repository `fiord-dev/terraform-plan-permission-lab` にはダミー secret を作成済みで、write 側 token の plan 成功を確認した。**read 専用 token による API 403 と plan 失敗は未実測**。実測前の記事では「公式 API の権限要件と provider 実装から分かる」と記し、両 token で検証できたと書かない。organization Codespaces secrets や通常の GitHub Actions secrets へ一般化しない。
+これは `plan` 自体を動かすために write を渡したくなる、対象が明確な反例である。検証 repository `fiord-dev/terraform-plan-permission-lab` にダミー secret を作成し、read 専用 fine-grained PAT と既存の `gh` token で比較した。2026-12-20 の実測では3つの GET が read 側ですべて HTTP 403、write 側ですべて HTTP 200。read 側の応答ヘッダーは `codespaces_secrets=write` を示した。同じ `data.github_codespaces_secrets` の Terraform plan は read 側 exit 1、write 側 exit 0。organization Codespaces secrets や通常の GitHub Actions secrets へ一般化しない。
 
 | 条件 | 確認した内容 |
 | --- | --- |
 | `plan` が呼ぶか | GitHub provider v6.13.0 の Read 実装と、write 側 token での plan 成功 |
 | read 代替があるか | GitHub 公式 REST API の該当3 GET は `Codespaces secrets: write` のみを記載 |
 | 同じ権限で何を変更できるか | 同じ repository の Codespaces secret の PUT/DELETE |
-| 実 API 比較 | read 専用 token 待ち。`docs/live-verification.md` の手順を使用 |
+| 実 API 比較 | 2026-12-20 に read 側 403 / plan 失敗、write 側 200 / plan 成功を確認。手順は `docs/live-verification.md` |
 
 ## 4. 分離できない構成での防御
 

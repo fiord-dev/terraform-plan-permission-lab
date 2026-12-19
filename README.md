@@ -27,7 +27,7 @@ bash scripts/plan-exec-demo.sh
 3. `pull_request_target` で権限を得てから PR head を checkout し `plan` する構成は、fork PR にも危険を広げる。レビュー対象コードと高権限を同じ job に置かない。
 4. `apply` 側も、マージされたコードが何を実行するかレビューする。保護ブランチ、必須レビュー、workflow と Terraform への CODEOWNERS、Environment の承認を設定する。`examples/CODEOWNERS.example` のチーム名は実際のものに置き換える。
 
-基本方針は PR の `plan` 用 ID に必要最小限の権限を与え、本番への変更権限を `apply` 用 ID に分離することです。ただし、GitHub の repository Codespaces secret を Terraform で管理する場合、通常の `plan` が呼ぶ GET API 自体に `Codespaces secrets: write` が必要です。この限定的な反例と各サービスの調査範囲は `docs/plan-write-permissions.md`、記事に転用できる構成案は `docs/article-draft.md` を参照してください。現状では write 権限の token による plan 成功を確認済みで、read 専用 token との実 API 比較は未完了です。
+基本方針は PR の `plan` 用 ID に必要最小限の権限を与え、本番への変更権限を `apply` 用 ID に分離することです。ただし、GitHub の repository Codespaces secret を Terraform で管理する場合、通常の `plan` が呼ぶ GET API 自体に `Codespaces secrets: write` が必要です。この限定的な反例と各サービスの調査範囲は `docs/plan-write-permissions.md`、記事に転用できる構成案は `docs/article-draft.md` を参照してください。read 専用 fine-grained PAT では GET 3種と同じ Terraform plan が HTTP 403 で失敗し、既存の `gh` token では成功することを実測しました。
 
 GitHub の権限差を実 API で確認する手順と検証器は `docs/live-verification.md` にあります。
 

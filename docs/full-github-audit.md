@@ -18,9 +18,9 @@ GitHub App REST API の公式権限一覧から抽出した **GET/write 29 endpo
 
 ## 実 API の再現手順
 
-検証専用 repository に、値がダミーの Codespaces repository secret を1件作る。GitHub App installation token を2種類用意し、同じ repository を対象にする。A は `Metadata: read` と必要なら他の read 権限のみ、B は `Codespaces secrets: write` を追加する。各 token で secret GET、一覧 GET、public-key GET の HTTP status を比較する。予測は A が 403/404、B が 200。API レスポンスの `X-Accepted-GitHub-Permissions` も記録する。次に `github_codespaces_secret` resource を管理する state または上記 data source を使い、同じ provider v6.13.0、同じ commit、同じ state で `terraform plan` を比較する。A が失敗、B が成功することを確認する。**このライブ比較は未実施**であり、文書とソースからの判定と分けて扱う。
+検証専用 repository `fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces repository secret を1件作成した。2026-12-20 に repository を限定した read 専用 fine-grained PAT と既存の `gh` token で、secret 個別 GET、一覧 GET、public-key GET を比較した。3つとも read 側が HTTP 403、write 側が HTTP 200。read 側の `X-Accepted-GitHub-Permissions` は `codespaces_secrets=write` だった。同じ provider v6.13.0・同じ `data.github_codespaces_secrets` fixture で `terraform plan` を実行した結果、read 側は `403 Resource not accessible by personal access token` で exit 1、write 側はデータ取得に成功して exit 0。resource refresh と public-key data source 自体の Terraform 実行はしていないため、それらの plan 結果は provider source と API の対応から判断する。
 
-GET の比較は `scripts/verify-codespaces-permissions.py` で行える。環境変数は `VERIFY_GH_ORG`、`VERIFY_GH_REPO`、`VERIFY_GH_CODESPACES_SECRET`、`VERIFY_GH_READ_TOKEN`、`VERIFY_GH_WRITE_TOKEN`。API 本文や token は表示しない。
+GET の比較は `scripts/verify-codespaces-permissions.py`、plan の比較は `scripts/compare-codespaces-plan.py` で再現できる。対象 repository と secret 名、read 専用 token ファイルの設定は `docs/live-verification.md` を参照。API 本文や token は表示しない。
 
 ## 限界
 

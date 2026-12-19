@@ -2,7 +2,16 @@
 
 ## 今回の記事の主例: GitHub Codespaces repository secrets
 
-`fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成済み。`verification/codespaces/main.tf` は GitHub provider `6.13.0` を固定し、secret 名一覧の data source を `plan` 中に読む。現在の `gh` token では plan 成功を確認済み。read 専用 token との比較には、検証用 repository だけを対象にした fine-grained PAT または GitHub App token を用意する。repository `Metadata: read` のみを付け、`Codespaces secrets` は付けない。
+`fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成済み。`verification/codespaces/main.tf` は GitHub provider `6.13.0` を固定し、secret 名一覧の data source を `plan` 中に読む。2026-12-20 に検証用 repository に限定した read 専用 fine-grained PAT（`Codespaces secrets` 未付与）と既存の `gh` token で比較した。
+
+| 対象 | read 側 | write 側 |
+| --- | --- | --- |
+| secrets 一覧 GET | HTTP 403、`codespaces_secrets=write` | HTTP 200 |
+| public-key GET | HTTP 403、`codespaces_secrets=write` | HTTP 200 |
+| secret 個別 GET | HTTP 403、`codespaces_secrets=write` | HTTP 200 |
+| `data.github_codespaces_secrets` の plan | exit 1、GET 403 | exit 0、Read complete |
+
+API version は `2026-03-10`。token 値、API 本文、secret 値は記録していない。
 
 デモ一式は検証用 repository の PR #1 に追加済み。PR の `Terraform demo` workflow run `50498905938` では安全な `terraform/main.tf` の plan が成功した。この workflow は Codespaces secret fixture を実行しないため、権限差の実証とは区別する。
 
@@ -16,7 +25,7 @@ python3 scripts/verify-codespaces-permissions.py
 python3 scripts/compare-codespaces-plan.py
 ```
 
-前者は GET 3種の HTTP status と受理権限ヘッダーのみ、後者は read/write の `plan` 終了コードとエラー要約のみを表示する。write 側には現在の `gh` ログインを使う。比較後、read token ファイルを削除する。実 API の read 側が期待と異なる場合は、記事に載せる前に GitHub App と PAT の種類、対象 repository、API version を記録して再評価する。
+前者は GET 3種の HTTP status と受理権限ヘッダーのみ、後者は read/write の `plan` 終了コードとエラー要約のみを表示する。write 側には現在の `gh` ログインを使う。再検証後、read token ファイルを削除する。
 
 ## GitHub
 
