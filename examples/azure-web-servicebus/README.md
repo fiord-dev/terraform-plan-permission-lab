@@ -13,7 +13,9 @@ docker build -t azure-servicebus-plan-demo:local .
 
 ## Azure へのデプロイ
 
-この作業環境では Azure CLI が未ログインであり、Azure への `apply` は未実施。まず Azure にログインし、公開コンテナイメージを用意する。`.github/workflows/azure-web-demo-image.yml` は PR でテストとビルドだけを行い、`main` への push 後に GHCR にイメージを公開する。初回公開後、パッケージの visibility を **public** に設定する。`ghcr.io/fiord-dev/terraform-plan-permission-lab/azure-orders-demo:latest` を匿名で pull できることを確認してから `apply` する。
+Azure 実機検証では、権限差を先に測るため公開 Microsoft サンプルイメージ `mcr.microsoft.com/azuredocs/containerapps-helloworld:latest` で `apply` した。Service Bus の `ListKeys`、Container App の `ListSecrets`、通常の `terraform plan` の実測結果は `docs/azure-live-verification.md`。このイメージは `app/` の注文 API ではない。
+
+注文 API 自体を Azure にデプロイするには、公開コンテナイメージを用意する。`.github/workflows/azure-web-demo-image.yml` は PR でテストとビルドだけを行い、`main` への push 後に GHCR にイメージを公開する。初回公開後、パッケージの visibility を **public** に設定する。`ghcr.io/fiord-dev/terraform-plan-permission-lab/azure-orders-demo:latest` を匿名で pull できることを確認してから `apply` する。
 
 ```bash
 az login
@@ -39,7 +41,7 @@ curl -fsS -X POST "$WEB_URL/orders" -H "x-demo-key: $TF_VAR_demo_api_key" -H 'co
 
 ## 記事で比較する権限
 
-既存リソースの通常の `plan` では、AzureRM v5.16.0 の queue authorization rule `Read` が `ListKeys` を呼ぶ。また Container App の `Read` は `ListSecrets` を呼ぶ。前者を許すと `Send` SAS キーを取得でき、後者を許すとアプリ secret として保存した接続文字列を平文で取得できる。どちらも Azure Reader の `*/read` だけでは許可されない。両方を含む同じ state で plan 比較をする場合は、権限を段階的に追加して失敗点を記録する。各 API の影響を個別に確かめる場合は別の Terraform root/state に分ける。**Azure 実環境での権限差は未実測**。
+既存リソースの通常の `plan` では、AzureRM v5.16.0 の queue authorization rule `Read` が `ListKeys` を呼ぶ。また Container App の `Read` は `ListSecrets` を呼ぶ。前者を許すと `Send` SAS キーを取得でき、後者を許すとアプリ secret として保存した接続文字列を平文で取得できる。どちらも Azure Reader の `*/read` だけでは許可されない。実機では Reader の API が両方 403 となり、通常の `plan` はまず `ListKeys` で失敗した。`ListKeys` だけを追加すると、次は `ListSecrets` で失敗した。詳細は `docs/azure-live-verification.md`。
 
 この構成はリスクを見せる教材であり、実運用の推奨設計ではない。実サービスでは Microsoft Entra ID でアプリを認証し、可能なら Service Bus の SAS 認証を無効化する。Container Apps の secret には直接値ではなく Key Vault 参照を使うことも検討する。
 

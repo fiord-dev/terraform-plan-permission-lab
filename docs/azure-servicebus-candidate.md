@@ -1,6 +1,6 @@
 # Azure Service Bus: plan の読取が書込可能な SAS キー取得を要求する候補
 
-調査日: 2026-12-20。Terraform state の保存先は対象外。**provider source と Azure の権限文書による判定であり、Azure 実環境の read / ListKeys 比較は未実施。**
+調査日・実機検証日: 2026-12-20。Terraform state の保存先は対象外。queue 認可規則と Container App について Azure 実環境の read / ListKeys / ListSecrets / `terraform plan` 比較を行った。結果は `docs/azure-live-verification.md`。
 
 | 対象 | plan の refresh で呼ぶ API | Reader との差 | 得られる能力 |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 
 ## 実環境で確かめること
 
-検証用 Service Bus namespace と、`Send` を持つ topic authorization rule を作成し、AzureRM provider の版を固定する。同じ state を読む2つの主体を用意する。A は対象の Reader、B は Reader に当該 `listkeys/action` のみを追加する。API の ListKeys と `terraform plan -refresh=true` を各主体で比較し、HTTP status、plan の成否、呼ばれた API を記録する。キー値や接続文字列は出力・保存せず、メッセージ送信の実演もダミー topic だけで行う。現環境の Azure CLI は未ログインで、この比較はまだ行えていない。
+検証用 Service Bus namespace と、`Send` を持つ queue authorization rule を作成し、AzureRM provider の版を固定した。同じ state を対象 RG の Reader と、Reader に当該 `listkeys/action` のみを追加した主体で読んだ。Reader の ListKeys は HTTP 403 で `plan` も失敗し、追加権限ありでは ListKeys が HTTP 200 になった。取得した接続文字列によるダミー queue への送信も成功した。キー値や接続文字列は出力していない。詳細は `docs/azure-live-verification.md`。
 
 ## 他の候補との比較
 

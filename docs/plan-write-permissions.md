@@ -16,9 +16,9 @@ API の権限と PUT/DELETE は [GitHub 公式 API 文書](https://docs.github.c
 
 ## 本番データの書込みに直結し得る候補: Azure Service Bus
 
-AzureRM provider の `azurerm_servicebus_topic_authorization_rule`、queue / namespace 版の `Read` は、plan refresh 中に `ListKeys` を呼び、失敗をエラーとして返す。Azure Reader には別 action の `listkeys/action` がなく、これを与えると規則の SAS キー・接続文字列を取得できる。規則に `Send` または `Manage` があり SAS 認証が有効なら、そのキーは本番メッセージ送信等に使用可能。**これは RBAC 名称上の write 必須ではなく、plan に必要な action が実効的な書込み資格情報を渡す例。** 実 API と Terraform plan の read / ListKeys 比較は未実施。provider source、公式権限表、成立条件、検証手順は `docs/azure-servicebus-candidate.md` に記録した。
+AzureRM provider の `azurerm_servicebus_topic_authorization_rule`、queue / namespace 版の `Read` は、plan refresh 中に `ListKeys` を呼び、失敗をエラーとして返す。Azure Reader には別 action の `listkeys/action` がなく、これを与えると規則の SAS キー・接続文字列を取得できる。規則に `Send` または `Manage` があり SAS 認証が有効なら、そのキーは本番メッセージ送信等に使用可能。**これは RBAC 名称上の write 必須ではなく、plan に必要な action が実効的な書込み資格情報を渡す例。** queue 規則では Reader の ListKeys 403 と plan 失敗、追加権限後の ListKeys 200、取得した接続文字列によるダミー送信成功を Azure 実機で確認した。provider source、成立条件は `docs/azure-servicebus-candidate.md`、実測は `docs/azure-live-verification.md`。
 
-Web サービス側にも同じ構造がある。AzureRM v5.16.0 の `azurerm_container_app` の `Read` は `ListSecrets` を無条件に呼び、失敗をエラーにする。Microsoft はこの action がアプリの secret 値を平文で返すと説明する。Service Bus SAS 接続文字列をアプリ secret に直接保存する構成なら、PR の plan に必要となる権限で送信用資格情報を取得できる。サンプルは `examples/azure-web-servicebus/`、費用試算は `docs/azure-web-servicebus-cost.md`。Azure の実 API 権限差は未検証。
+Web サービス側にも同じ構造がある。AzureRM v5.16.0 の `azurerm_container_app` の `Read` は `ListSecrets` を無条件に呼び、失敗をエラーにする。Microsoft はこの action がアプリの secret 値を平文で返すと説明する。Service Bus SAS 接続文字列をアプリ secret に直接保存する構成なら、PR の plan に必要となる権限で送信用資格情報を取得できる。実機では Reader の ListSecrets 403、ListKeys 追加後の plan が ListSecrets 403 で失敗すること、Owner が得た secret 値が送信用接続文字列と一致することを確認した。サンプルは `examples/azure-web-servicebus/`、費用試算は `docs/azure-web-servicebus-cost.md`、実測は `docs/azure-live-verification.md`。
 
 ## その他の候補と調査範囲
 

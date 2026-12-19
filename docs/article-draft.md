@@ -12,21 +12,20 @@
 
 したがって、PR 用の Terraform 実行主体には、本番を変更できる資格情報を原則渡さず、`apply` 用主体と分ける。PR 側の OIDC ロール、GitHub App token、クラウド IAM を含めて権限を確認する。
 
-## 3. 例外: 「読む」API に write 権限が必要な場合
+## 3. 実例: `plan` の refresh が書込み可能な資格情報を要求する
 
-GitHub の **repository Codespaces secret** を Terraform で管理する場合、provider v6.13.0 の `github_codespaces_secret` refresh は `GET /repos/{owner}/{repo}/codespaces/secrets/{name}` を呼ぶ。`data.github_codespaces_secrets` と `data.github_codespaces_public_key` も GET を呼ぶ。GitHub の [repository Codespaces secrets API](https://docs.github.com/en/rest/codespaces/repository-secrets)は、この3つの GET に repository `Codespaces secrets: write` を要求し、read 権限の代替を記載していない。同じ権限で secret の作成・更新・削除もできる。GET が secret の値を返すわけではないが、PR job に与えた token は設定変更に使える。
+Azure Service Bus の queue authorization rule を AzureRM v5.16.0 の resource として管理する。規則は Web アプリが queue に注文メッセージを送るための `Send` 権限を持つ。provider の `Read` は、通常の `plan` の refresh で `ListKeys` を呼ぶ。Azure の Reader は認可規則の metadata を GET できるが、`Microsoft.ServiceBus/namespaces/queues/authorizationRules/listKeys/action` は持たない。これを追加すると、規則の SAS キーと接続文字列を取得できる。
 
-これは `plan` 自体を動かすために write を渡したくなる、対象が明確な反例である。検証 repository `fiord-dev/terraform-plan-permission-lab` にダミー secret を作成し、read 専用 fine-grained PAT と既存の `gh` token で比較した。2026-12-20 の実測では3つの GET が read 側ですべて HTTP 403、write 側ですべて HTTP 200。read 側の応答ヘッダーは `codespaces_secrets=write` を示した。同じ `data.github_codespaces_secrets` の Terraform plan は read 側 exit 1、write 側 exit 0。organization Codespaces secrets や通常の GitHub Actions secrets へ一般化しない。
+専用の Azure リソースグループで試した結果、Reader の metadata GET は HTTP 200、`ListKeys` は HTTP 403、通常の `terraform plan` も `ListKeys` で失敗した。対象リソースグループに限って `ListKeys` だけを追加すると API は HTTP 200 となり、`plan` はこの箇所を通過した。さらにその主体が取得できる接続文字列で、検証用 queue へのダミーメッセージ送信が成功した。**Azure RBAC の `write` という名前の権限を付けなくても、`ListKeys` は実効的な書込み能力を渡す。**
 
-| 条件 | 確認した内容 |
-| --- | --- |
-| `plan` が呼ぶか | GitHub provider v6.13.0 の Read 実装と、write 側 token での plan 成功 |
-| read 代替があるか | GitHub 公式 REST API の該当3 GET は `Codespaces secrets: write` のみを記載 |
-| 同じ権限で何を変更できるか | 同じ repository の Codespaces secret の PUT/DELETE |
-| 実 API 比較 | 2026-12-20 に read 側 403 / plan 失敗、write 側 200 / plan 成功を確認。手順は `docs/live-verification.md` |
+同じ構成では Container App の secret に Service Bus 接続文字列を直接保存する。AzureRM の Container App `Read` は `ListSecrets` を呼ぶ。Reader では Container App の metadata GET は HTTP 200、`ListSecrets` は HTTP 403 で、`ListKeys` 追加後の `plan` はここで失敗した。Owner の API 応答では、Container App の secret が実際に上記の送信用接続文字列と一致した。したがって、この権限を plan 主体に渡す場合も同じ資格情報に到達できる。結果の表と条件は `docs/azure-live-verification.md`、コードは `examples/azure-web-servicebus/`、料金試算は `docs/azure-web-servicebus-cost.md` に記録した。
 
-## 4. 分離できない構成での防御
+この例は、既存の SAS 規則を Terraform resource として管理し、SAS 認証を有効にし、通常の refresh を行う構成で成立する。設計を変えれば避けられる。アプリを Microsoft Entra ID で認証して SAS を無効化する、資格情報を Terraform の管理対象から外す、Container App では Key Vault 参照を使う、といった選択肢を検討する。`plan -refresh=false` は現状との差分確認を省くため、同等の plan とは扱わない。
 
-その repository secret を高権限のまま PR job から管理するなら、PR 作成者・編集者と workflow / Terraform 変更の権限を厳しく管理する。保護ブランチ、必須レビュー、CODEOWNERS、Environment 承認を使い、信頼していない PR のコードを高権限の plan job で直接実行しない。検証用 repository に対象を限定した別 token とダミー secret を使えば、記事の再現実験を本番の資格情報から切り離せる。権限分離のために管理対象や実行境界を再設計できるなら、それを優先する。
+## 4. 補足: GitHub Codespaces repository secret の API 権限
 
-ここでの結論は「すべての Terraform plan に write が要る」ではない。GitHub Codespaces repository secret は API と plan の権限差を実測した限定的な例である。Azure Service Bus の authorization rule は、plan refresh に必要な `ListKeys` が書込み可能な SAS キーを返す、記事の目的により近い候補である。さらに Azure Container Apps の Web アプリを Terraform で管理し、その secret に Service Bus 接続文字列を直接保存すると、`plan` refresh が平文 secret を返す `ListSecrets` を要求する。Web サービスのサンプルは `examples/azure-web-servicebus/`、権限の成立条件は `docs/azure-servicebus-candidate.md`、費用試算は `docs/azure-web-servicebus-cost.md`。Azure の read / 追加権限の実環境比較は未検証のため、現時点では確定例として書かない。AWS・GCP・OCI からは同じ強さの候補を得ていない。
+GitHub provider v6.13.0 の repository Codespaces secret 関連 GET は、GitHub API が repository `Codespaces secrets: write` を要求する。read 専用 fine-grained PAT では3つの GET が HTTP 403、write 側 token では HTTP 200。同じ `data.github_codespaces_secrets` の `plan` も read 側で失敗、write 側で成功した。GET は secret の値を返さないが、write token は Codespaces secret の作成・更新・削除にも使える。これは開発環境に閉じる限定例であり、通常の GitHub Actions secret や organization Codespaces secret に一般化しない。手順は `docs/live-verification.md`。
+
+## 5. 分離が難しい構成での防御
+
+まず plan 用 ID に書込み能力を渡さずに済むよう、管理対象や認証方式を見直す。分離できない場合は、PR の作成・編集権限、workflow と Terraform の変更権限を厳しく管理する。保護ブランチ、必須レビュー、CODEOWNERS を使い、信頼していない PR のコードを高権限の plan job で直接実行しない。apply 用 ID は別にし、Environment 承認を設定する。すべての Terraform plan に強い権限が必要という主張ではない。AWS・GCP・OCI の調査では、この記事の Azure 例と同じ強さで立証できた候補は得ていない。

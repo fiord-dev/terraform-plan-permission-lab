@@ -29,9 +29,9 @@ bash scripts/plan-exec-demo.sh
 
 基本方針は PR の `plan` 用 ID に必要最小限の権限を与え、本番への変更権限を `apply` 用 ID に分離することです。ただし、GitHub の repository Codespaces secret を Terraform で管理する場合、通常の `plan` が呼ぶ GET API 自体に `Codespaces secrets: write` が必要です。この限定的な反例と各サービスの調査範囲は `docs/plan-write-permissions.md`、記事に転用できる構成案は `docs/article-draft.md` を参照してください。read 専用 fine-grained PAT では GET 3種と同じ Terraform plan が HTTP 403 で失敗し、既存の `gh` token では成功することを実測しました。
 
-本番データへの影響がより具体的な候補は Azure Service Bus の authorization rule です。plan refresh が `ListKeys` を要求し、Send / Manage 規則のキーはメッセージ送信等に使えます。Azure 実環境での権限差は未検証です。詳細は `docs/azure-servicebus-candidate.md`。
+本番データへの影響がより具体的な例は Azure Service Bus の authorization rule です。plan refresh が `ListKeys` を要求し、`Send` 規則のキーを使ったダミー queue へのメッセージ送信まで実測しました。Reader の plan は 403 で失敗し、`ListKeys` 追加後は Container App の `ListSecrets` で失敗しました。詳細は `docs/azure-live-verification.md`。
 
-実際の Web API から Service Bus Basic queue へダミー注文を送るサンプルは `examples/azure-web-servicebus/`。Azure Container Apps の `ListSecrets` を含む plan 時の権限問題を再現する構成です。Japan East の料金試算は `docs/azure-web-servicebus-cost.md` にあります。ローカルテスト、Terraform validate、コンテナビルド済み。Azure へのデプロイは未実施です。
+Web API から Service Bus Basic queue へダミー注文を送るサンプルは `examples/azure-web-servicebus/`。Azure Container Apps の `ListSecrets` を含む plan 時の権限問題を再現する構成です。Japan East の料金試算は `docs/azure-web-servicebus-cost.md` にあります。API コードはローカルテスト、Terraform validate、コンテナビルド済み。Azure 実機では権限比較のため Microsoft 公開サンプルイメージを Container App に配置しました。注文 API 自体のイメージ公開・デプロイは未実施です。
 
 GitHub の権限差を実 API で確認する手順と検証器は `docs/live-verification.md` にあります。
 
