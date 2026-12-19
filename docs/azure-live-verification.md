@@ -19,7 +19,7 @@
 
 Owner 主体と、Reader に2つの限定 action を加えた主体で両 API の応答をプロセス内だけで比較し、Container App の `servicebus-connection` secret が queue 規則の `primaryConnectionString` と一致することも確認した。`demo-api-key` secret も存在した。値そのものは表示・記録していない。
 
-`TfPlanLabContainerListSecrets` は `Microsoft.App/containerApps/listSecrets/action` だけのカスタムロールで、対象 RG に限定して割り当てた。最初の再認証では Azure CLI が権限付与前の access token を再利用して 403 が続いた。新しい認証キャッシュで権限付与後の token を取得すると API は 200 となり、通常の `terraform plan` は差分なしで成功した。比較時には token の発行時刻を確認する必要がある。
+`TfPlanLabContainerListSecrets` は `Microsoft.App/containerApps/listSecrets/action` だけのカスタムロールで、対象 RG に限定して割り当てた。最初の再認証では Azure CLI が権限付与前の access token を再利用して 403 が続いた。新しい認証キャッシュで権限付与後の token を取得すると API は 200 となり、通常の `terraform plan` は差分なしで成功した。比較時には token の発行時刻を確認する必要がある。[Microsoft の Azure RBAC トラブルシューティング](https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting)も権限変更の反映待ちと token 更新に言及している。
 
 同じ操作を再現する場合、`scripts/probe-azure-web-permissions.py` は API の HTTP status のみを表示する。必要な環境変数と実行方法は `examples/azure-web-servicebus/README.md` を参照。Terraform state は機密情報を含むため、公開リポジトリに保存しない。
 
