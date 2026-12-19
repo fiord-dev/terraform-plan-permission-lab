@@ -4,6 +4,8 @@
 
 `fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成済み。`verification/codespaces/main.tf` は GitHub provider `6.13.0` を固定し、secret 名一覧の data source を `plan` 中に読む。現在の `gh` token では plan 成功を確認済み。read 専用 token との比較には、検証用 repository だけを対象にした fine-grained PAT または GitHub App token を用意する。repository `Metadata: read` のみを付け、`Codespaces secrets` は付けない。
 
+デモ一式は検証用 repository の PR #1 に追加済み。PR の `Terraform demo` workflow run `50498905938` では安全な `terraform/main.tf` の plan が成功した。この workflow は Codespaces secret fixture を実行しないため、権限差の実証とは区別する。
+
 トークン値をチャットに貼らず、作業環境で `/tmp/terraform-plan-read-token` に保存し `chmod 600` を設定する。その後、次を実行する。
 
 ```bash
