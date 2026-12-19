@@ -14,6 +14,10 @@ API の権限と PUT/DELETE は [GitHub 公式 API 文書](https://docs.github.c
 
 検証用 repository `fiord-dev/terraform-plan-permission-lab` にダミーの Codespaces secret `TF_PLAN_TEST_CANARY` を作成。2026-12-20 に同じ repository へ限定した read 専用 fine-grained PAT と既存の `gh` token で実 API を比較した。**3つの GET は read 側がすべて HTTP 403、write 側がすべて HTTP 200**。read 側の `X-Accepted-GitHub-Permissions` はいずれも `codespaces_secrets=write`。`verification/codespaces/main.tf` の同一 `terraform plan` は read 側 exit 1（403）、write 側 exit 0（secret 名一覧の取得成功）。これは `data.github_codespaces_secrets` の実測であり、`github_codespaces_secret` resource refresh と `data.github_codespaces_public_key` の Terraform 実行は provider source と GET API の対応を根拠にする。
 
+## 本番データの書込みに直結し得る候補: Azure Service Bus
+
+AzureRM provider の `azurerm_servicebus_topic_authorization_rule`、queue / namespace 版の `Read` は、plan refresh 中に `ListKeys` を呼び、失敗をエラーとして返す。Azure Reader には別 action の `listkeys/action` がなく、これを与えると規則の SAS キー・接続文字列を取得できる。規則に `Send` または `Manage` があり SAS 認証が有効なら、そのキーは本番メッセージ送信等に使用可能。**これは RBAC 名称上の write 必須ではなく、plan に必要な action が実効的な書込み資格情報を渡す例。** 実 API と Terraform plan の read / ListKeys 比較は未実施。provider source、公式権限表、成立条件、検証手順は `docs/azure-servicebus-candidate.md` に記録した。
+
 ## その他の候補と調査範囲
 
 | 領域 | 確認した範囲 | 結果 |

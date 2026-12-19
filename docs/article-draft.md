@@ -29,4 +29,4 @@ GitHub の **repository Codespaces secret** を Terraform で管理する場合�
 
 その repository secret を高権限のまま PR job から管理するなら、PR 作成者・編集者と workflow / Terraform 変更の権限を厳しく管理する。保護ブランチ、必須レビュー、CODEOWNERS、Environment 承認を使い、信頼していない PR のコードを高権限の plan job で直接実行しない。検証用 repository に対象を限定した別 token とダミー secret を使えば、記事の再現実験を本番の資格情報から切り離せる。権限分離のために管理対象や実行境界を再設計できるなら、それを優先する。
 
-ここでの結論は「すべての Terraform plan に write が要る」ではない。今回の GitHub Codespaces repository secret という限定的な対象では、API の権限設計が plan / apply の単純な権限分離を妨げる。調査対象の AWS・Azure・GCP・OCI からは、同じ強さで確認した一般的な実例はまだ得ていない。
+ここでの結論は「すべての Terraform plan に write が要る」ではない。GitHub Codespaces repository secret は API と plan の権限差を実測した限定的な例である。Azure Service Bus の authorization rule は、plan refresh に必要な `ListKeys` が書込み可能な SAS キーを返す、記事の目的により近い候補である。ただし Azure の read / ListKeys 権限差は実環境で未検証のため、現時点では確定例として書かない。成立条件と検証手順は `docs/azure-servicebus-candidate.md` に記録した。AWS・GCP・OCI からは同じ強さの候補を得ていない。
