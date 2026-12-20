@@ -1,0 +1,14 @@
+# INERT EXAMPLE. Do not place this file under .github/workflows/.
+# This represents a dangerous pattern where a PR job receives a production secret.
+name: Vulnerable example
+on: pull_request
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      PROD_TOKEN: ${{ secrets.PROD_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform -chdir=terraform plan
+      # A PR that can edit workflow code can replace the command above.
+      # GitHub log masking is not a security boundary against code execution.

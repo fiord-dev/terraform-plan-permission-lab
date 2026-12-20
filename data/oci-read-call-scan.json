@@ -1,0 +1,49 @@
+{
+  "provider": "oci",
+  "files": 3943,
+  "read_functions": 3332,
+  "hits": [
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/kms/kms_encrypted_data_resource.go",
+      "function": "Get",
+      "receiver": "s",
+      "call": "Create"
+    },
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/fleet_apps_management/fleet_apps_management_patches_data_source.go",
+      "function": "GetWithContext",
+      "receiver": "oci_fleet_apps_management",
+      "call": "PatchLifecycleStateEnum"
+    },
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/fleet_apps_management/fleet_apps_management_patches_data_source.go",
+      "function": "GetWithContext",
+      "receiver": "oci_fleet_apps_management",
+      "call": "PatchTypeEnum"
+    },
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/containerengine/containerengine_cluster_kube_config_data_source.go",
+      "function": "Get",
+      "receiver": "oci_containerengine",
+      "call": "CreateClusterKubeconfigContentDetailsEndpointEnum"
+    },
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/containerengine/containerengine_cluster_kube_config_data_source.go",
+      "function": "Get",
+      "receiver": "s.Client",
+      "call": "CreateKubeconfig"
+    },
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/bds/bds_bds_instance_patch_histories_data_source.go",
+      "function": "Get",
+      "receiver": "oci_bds",
+      "call": "PatchHistorySummaryPatchTypeEnum"
+    },
+    {
+      "file": "/tmp/tf-provider-oci-audit/internal/service/bds/bds_bds_instance_patch_histories_data_source.go",
+      "function": "Get",
+      "receiver": "oci_bds",
+      "call": "PatchHistorySummaryLifecycleStateEnum"
+    }
+  ]
+}

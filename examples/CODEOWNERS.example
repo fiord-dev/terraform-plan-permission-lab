@@ -1,0 +1,3 @@
+# Copy to .github/CODEOWNERS and replace with real GitHub team names.
+/.github/workflows/ @YOUR_ORG/security-team
+/terraform/ @YOUR_ORG/infra-team

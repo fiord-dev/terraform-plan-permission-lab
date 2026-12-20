@@ -1,0 +1,49 @@
+name: Azure web demo image
+on:
+  pull_request:
+    paths:
+      - 'examples/azure-web-servicebus/app/**'
+      - '.github/workflows/azure-web-demo-image.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'examples/azure-web-servicebus/app/**'
+      - '.github/workflows/azure-web-demo-image.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: examples/azure-web-servicebus/app/package-lock.json
+      - run: npm ci
+        working-directory: examples/azure-web-servicebus/app
+      - run: npm test
+        working-directory: examples/azure-web-servicebus/app
+      - run: docker build -t azure-web-demo:test examples/azure-web-servicebus/app
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish image
+        run: |
+          docker build -t ghcr.io/fiord-dev/terraform-plan-permission-lab/azure-orders-demo:latest examples/azure-web-servicebus/app
+          docker push ghcr.io/fiord-dev/terraform-plan-permission-lab/azure-orders-demo:latest
