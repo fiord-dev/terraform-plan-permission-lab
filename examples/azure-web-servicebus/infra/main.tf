@@ -82,6 +82,29 @@ resource "azurerm_servicebus_queue_authorization_rule" "publisher" {
   manage   = false
 }
 
+resource "azurerm_container_registry" "demo" {
+  name                                         = "acr${var.name_suffix}"
+  location                                     = azurerm_resource_group.demo.location
+  resource_group_name                          = azurerm_resource_group.demo.name
+  sku                                          = "Basic"
+  admin_enabled                                = false
+  role_assignment_mode                         = "LegacyRegistryPermissions"
+  azuread_authentication_as_arm_policy_enabled = true
+}
+
+resource "azurerm_user_assigned_identity" "image_pull" {
+  name                = "id-acr-pull-${var.name_suffix}"
+  location            = azurerm_resource_group.demo.location
+  resource_group_name = azurerm_resource_group.demo.name
+}
+
+resource "azurerm_role_assignment" "image_pull" {
+  scope                            = azurerm_container_registry.demo.id
+  role_definition_name             = "AcrPull"
+  principal_id                     = azurerm_user_assigned_identity.image_pull.principal_id
+  skip_service_principal_aad_check = true
+}
+
 resource "azurerm_container_app_environment" "demo" {
   name                = "cae-tf-plan-${var.name_suffix}"
   location            = azurerm_resource_group.demo.location
@@ -100,6 +123,17 @@ resource "azurerm_container_app" "web" {
   resource_group_name          = azurerm_resource_group.demo.name
   revision_mode                = "Single"
   workload_profile_name        = "Consumption"
+  depends_on                   = [azurerm_role_assignment.image_pull]
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.image_pull.id]
+  }
+
+  registry {
+    server   = azurerm_container_registry.demo.login_server
+    identity = azurerm_user_assigned_identity.image_pull.id
+  }
 
   secret {
     name  = "servicebus-connection"
@@ -145,7 +179,7 @@ resource "azurerm_container_app" "web" {
 }
 
 output "web_url" {
-  value = "https://${azurerm_container_app.web.latest_revision_fqdn}"
+  value = "https://${azurerm_container_app.web.ingress[0].fqdn}"
 }
 
 output "queue_rule_id" {
